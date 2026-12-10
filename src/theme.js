@@ -940,7 +940,7 @@ function mount(ctx, doc, css) {
       if (minMatch || secMatch) {
         secs = (minMatch ? Number(minMatch[1]) * 60 : 0) + (secMatch ? Number(secMatch[1]) : 0)
       }
-      const label = secs != null ? `Thinking... ( ${secs} s )` : 'Thinking...'
+      const label = secs != null ? `Thinking... ${secs} s` : 'Thinking...'
       let el = host.querySelector(':scope > .ut-thinking')
       if (!el) {
         el = element('span', 'ut-thinking', label)
