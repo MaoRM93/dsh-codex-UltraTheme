@@ -1,0 +1,15 @@
+{
+  "name": "dsh-codex-ultratheme",
+  "version": "1.0.21",
+  "description": "按 Codex 工作首页设计的 DeepSeek Harness 桌面主题",
+  "type": "module",
+  "main": "./host.js",
+  "exports": { ".": "./host.js", "./client": "./client.js", "./package.json": "./package.json" },
+  "files": ["host.js", "client.js", "cordis.patch.yml", "src", "build.mjs", "README.md"],
+  "scripts": { "build": "node build.mjs", "prepack": "node build.mjs" },
+  "dsh": {
+    "engines": { "dsh": ">=0.2.2-rc.5" },
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "inject": [] }
+  }
+}
