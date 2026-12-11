@@ -8,7 +8,7 @@ body[data-ultra-theme] {
   --ut-side-ink: #414141;
   --ut-muted: #7c7c7c;
   --ut-line: rgb(56 52 40 / 9%);
-  --ut-wash: #f5f4ee;
+  --ut-wash: #F4F5F5;
   --ut-hover: rgb(72 72 72 / 8%);
   --ut-accent: #316ac1;
   --ut-shadow: 0 1px 3px rgb(28 27 23 / 4%), 0 6px 26px rgb(40 36 25 / 4%);
@@ -23,7 +23,7 @@ body[data-ultra-theme][data-ds-dark-theme] {
   --ut-side-ink: #dadada;
   --ut-muted: #aaa;
   --ut-line: rgb(255 255 240 / 11%);
-  --ut-wash: #2a2a27;
+  --ut-wash: #28282A;
   --ut-hover: rgb(240 240 240 / 8%);
   --ut-accent: #4b80d2;
   --ut-shadow: 0 2px 10px rgb(0 0 0 / 20%);
@@ -325,8 +325,9 @@ html[data-platform="darwin"] body[data-ultra-theme] {
     order: 10;
     align-self: center;
     display: flex;
-    flex-wrap: wrap;
-    gap: 2px 6px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
     box-sizing: border-box;
     width: calc(100% - 92px);
     min-height: 40px;
@@ -336,12 +337,27 @@ html[data-platform="darwin"] body[data-ultra-theme] {
     background: var(--ut-wash);
     color: var(--ut-ink);
     font-size: 13px;
+    overflow: hidden;
   }
-  [class*="_heroWorkspaceRow"] > button { order: 0; gap: 6px; padding-inline: 6px; color: var(--ut-ink); }
+  [class*="_heroWorkspaceRow"] > button {
+    order: 0;
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 6px;
+    padding-inline: 6px;
+    color: var(--ut-ink);
+    overflow: hidden;
+  }
+  [class*="_heroWorkspaceRow"] > button > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
   [class*="_heroWorkspaceRow"] > button [class*="_chevron"] { display: none; }
-  .ut-tools { display: inline-flex; order: 1; align-items: center; gap: 6px; }
+  .ut-tools { display: inline-flex; order: 1; flex: none; align-items: center; gap: 6px; white-space: nowrap; }
   .ut-tools .ut-button { min-height: 28px; padding: 2px 8px; font-size: 13px; }
-  [class*="_heroWorkspaceRow"] > [class*="_heroOptions"] { order: 3; }
+  [class*="_heroWorkspaceRow"] > [class*="_heroOptions"] { order: 3; flex: none; white-space: nowrap; }
   [data-composer-card] {
     border-radius: 26px;
     corner-shape: round;
