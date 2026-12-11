@@ -52,9 +52,8 @@ html[data-platform="darwin"] body[data-ultra-theme] {
   [class*="_centerCol"]:has([data-slot="main"]) {
     position: relative;
     background: var(--ut-paper);
-    border-left: 1px solid var(--ut-line);
-    border-radius: 14px 0 0 14px;
-    corner-shape: round;
+    border-left: 0;
+    border-radius: 0;
   }
   [data-sidebar-collapsed] > [class*="_centerCol"],
   [data-sidebar-drawer] > [class*="_centerCol"] { border-radius: 0; border-left: 0; }
@@ -90,7 +89,7 @@ html[data-platform="darwin"] body[data-ultra-theme] {
   [data-slot="sidebar"] [class*="_logoRow"]:has(.ut-brand) {
     height: 53px;
     margin: -4px 0 2px;
-    padding: 0 6px 0 8px;
+    padding: 0 6px 0 11px;
   }
   [class*="_logoRow"]:has(.ut-brand) [class*="_brand"]:has([class*="_brandIdentity"]) { display: none; }
   .ut-brand { display: flex; align-items: center; flex: 1; gap: 8px; color: var(--ut-side-ink); }

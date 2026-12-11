@@ -1,6 +1,6 @@
 {
   "name": "dsh-codex-ultratheme",
-  "version": "1.0.23",
+  "version": "1.0.24",
   "description": "按 Codex 工作首页设计的 DeepSeek Harness 桌面主题",
   "type": "module",
   "main": "./host.js",
