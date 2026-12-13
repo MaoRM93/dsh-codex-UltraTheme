@@ -953,7 +953,7 @@ function mount(ctx, doc, css) {
   }
   const thinkingTimer = setInterval(syncThinking, 500)
 
-  const structural = '[data-phase], [data-conversation-content], [data-conversation-header-leading], [data-conversation-tabs], [data-sidebar-toggle], [data-sidebar-workspace-header], [class*="_heroWorkspaceRow"], [class*="_headline"], [class*="_brandIdentity"], [class*="_folder"], [data-chat-running]'
+  const structural = '[data-phase], [data-conversation-content], [data-conversation-header-leading], [data-conversation-tabs], [data-sidebar-toggle], [data-sidebar-workspace-header], [class*="_panelList"], [class*="_panelRow"], [class*="_heroWorkspaceRow"], [class*="_headline"], [class*="_brandIdentity"], [class*="_folder"], [data-chat-running]'
   const observer = new MutationObserver(records => {
     if (scheduled) return
     for (const record of records) {

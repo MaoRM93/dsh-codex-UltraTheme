@@ -175,7 +175,8 @@ html[data-platform="darwin"] body[data-ultra-theme] {
   [data-sidebar-scrollport] { padding-top: 0 !important; }
   [data-sidebar-scrollport] [class*="_panelList"] { display: flex; flex-direction: column; gap: 2px; margin: 0 0 13px; padding-top: 0; }
   [data-sidebar-scrollport] [class*="_panelRow"] { position: relative; height: 31px; min-height: 31px; gap: 9px; padding-inline: 7px 26px; }
-  [data-sidebar-scrollport] [class*="_panelRow"][data-ut-hidden="true"] { display: none !important; }
+  [data-sidebar-scrollport] [class*="_panelRow"][data-ut-hidden="true"],
+  [data-sidebar-scrollport] [class*="_panelEntry"]:has([data-ut-hidden="true"]) { display: none !important; }
   .ut-pin-action {
     position: absolute;
     right: 4px;
