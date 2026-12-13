@@ -125,17 +125,32 @@ html[data-platform="darwin"] body[data-ultra-theme] {
   .ut-button:focus-visible { outline: 2px solid var(--ut-accent); outline-offset: -2px; }
   .ut-button svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   :is(.ut-brand,.ut-history) .ut-button { width: 28px; height: 28px; padding: 0; }
-  [data-slot="sidebar"] [class*="_newSessionRow"]:has([class*="_newSessionLabelMask"]) { margin: 0 4px 2px !important; padding-bottom: 0; }
-  [data-slot="sidebar"] button:has([class*="_newSessionLabel"]) {
+  [data-slot="sidebar"] [class*="_newSessionRow"]:has([class*="_newSessionLabelMask"]) {
+    margin: 0 4px 2px !important;
+    padding-bottom: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  [data-slot="sidebar"] button:has([class*="_newSessionLabel"]),
+  [data-slot="sidebar"] [class*="_newSessionRow"] button {
     height: 31px;
-    border: none;
+    border: none !important;
     border-radius: 7px;
     padding: 0 7px !important;
-    background: transparent;
-    box-shadow: none;
+    background: transparent !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
     font-weight: 400 !important;
   }
-  [data-slot="sidebar"] button:has([class*="_newSessionLabel"]):hover { background: var(--ut-hover); }
+  [data-slot="sidebar"] button:has([class*="_newSessionLabel"])::before,
+  [data-slot="sidebar"] [class*="_newSessionRow"] button::before {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  [data-slot="sidebar"] button:has([class*="_newSessionLabel"]):hover,
+  [data-slot="sidebar"] [class*="_newSessionRow"] button:hover {
+    background: var(--ut-hover) !important;
+  }
   [data-slot="sidebar"]:lang(zh) button [class*="_newSessionContent"] > [class*="_newSessionLabel"] {
     display: inline-flex;
     align-items: center;
