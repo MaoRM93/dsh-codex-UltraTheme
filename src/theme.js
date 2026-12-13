@@ -64,39 +64,58 @@ function mount(ctx, doc, css) {
   function onPinDocMouseDown(e) {
     if (pinPopover && !pinPopover.contains(e.target)) closePinPopover()
   }
-  function openPinManager(anchor, sideEl) {
-    closePinPopover()
-    const rows = [...(sideEl?.querySelectorAll('[data-sidebar-scrollport] [class*="_panelRow"]') || [])]
-    const items = rows
-      .map(r => (r.dataset.utPanelKey || r.textContent || '').trim())
-      .filter(k => k && !k.toLowerCase().includes('更多') && !k.toLowerCase().includes('more'))
-    const pop = element('div', 'ut-model-popover ut-model-list')
-    pop.dataset.ultraOwned = ''
-    pop.style.width = '220px'
-    pop.append(element('div', 'ut-ml-title', '管理侧栏固定项'))
-    for (const key of items) {
-      const btn = element('button', 'ut-ml-item')
-      btn.type = 'button'
-      const textWrap = element('span', 'ut-ml-item-text')
-      textWrap.append(element('span', 'ut-ml-item-name', key))
-      btn.append(textWrap)
-      const isPinned = !hiddenPanels.has(key)
-      if (isPinned) btn.append(makeSvg('check', 'ut-ml-check'))
-      btn.addEventListener('click', () => {
-        if (hiddenPanels.has(key)) hiddenPanels.delete(key)
-        else hiddenPanels.add(key)
+
+  // Persist DSH 0.3.0 native sidebar panel pins across restarts
+  // (DSH 0.3.0's createPanelPins is in-memory only and resets on restart.)
+  let autoUnpinning = false
+  function onPinClickCapture(e) {
+    if (autoUnpinning) return
+    // 1. User clicked DSH's native unpin button (📌) on a sidebar panel entry
+    const unpinBtn = e.target?.closest?.('[data-sidebar-scrollport] [class*="_panelUnpin"]')
+    if (unpinBtn) {
+      const entry = unpinBtn.closest('[class*="_panelEntry"]')
+      const row = entry?.querySelector('[class*="_panelRow"]')
+      const key = (row?.dataset.utPanelKey || row?.textContent || '').trim()
+      if (key) {
+        hiddenPanels.add(key)
         saveHiddenPanels()
-        sync()
-        openPinManager(anchor, sideEl)
-      })
-      pop.append(btn)
+      }
+      return
     }
-    body.append(pop)
-    const rect = anchor.getBoundingClientRect()
-    pop.style.left = `${Math.max(12, Math.min(rect.right + 8, window.innerWidth - 232))}px`
-    pop.style.top = `${Math.max(12, Math.min(rect.top, window.innerHeight - (pop.offsetHeight || 220) - 12))}px`
-    pinPopover = pop
-    doc.addEventListener('mousedown', onPinDocMouseDown, true)
+    // 2. User clicked inside a popup menu (e.g. DSH's native "更多" menu) to re-pin an item
+    const menuItem = e.target?.closest?.('[role="menuitem"], [role="menu"] button')
+    if (menuItem && hiddenPanels.size > 0) {
+      const txt = (menuItem.textContent || '').trim()
+      for (const key of [...hiddenPanels]) {
+        if (txt && (txt === key || txt.includes(key))) {
+          hiddenPanels.delete(key)
+          saveHiddenPanels()
+        }
+      }
+    }
+  }
+  doc.addEventListener('click', onPinClickCapture, true)
+
+  // Manage sidebar pinned/hidden panel items (sync persisted unpins into DSH 0.3.0)
+  function syncPanelPins(side) {
+    if (!side || hiddenPanels.size === 0) return
+    for (const row of side.querySelectorAll('[data-sidebar-scrollport] [class*="_panelRow"]')) {
+      const key = row.dataset.utPanelKey || (row.textContent || '').trim()
+      if (key && !row.dataset.utPanelKey) row.dataset.utPanelKey = key
+      const txt = key.toLowerCase()
+      if (!key || txt.includes('更多') || txt.includes('more')) continue
+      if (hiddenPanels.has(key)) {
+        const entry = row.closest('[class*="_panelEntry"]')
+        const nativeUnpin = entry?.querySelector('[class*="_panelUnpin"]')
+        if (nativeUnpin && !nativeUnpin.dataset.utAutoUnpinned) {
+          nativeUnpin.dataset.utAutoUnpinned = '1'
+          autoUnpinning = true
+          try { nativeUnpin.click() } finally { autoUnpinning = false }
+        } else if (!nativeUnpin) {
+          row.dataset.utHidden = 'true'
+        }
+      }
+    }
   }
 
   function element(tag, cls, label) {
@@ -322,50 +341,8 @@ function mount(ctx, doc, css) {
       return bar
     })
 
-    // Manage sidebar pinned/hidden panel items (preserving native icons)
-    for (const row of side?.querySelectorAll('[data-sidebar-scrollport] [class*="_panelRow"]') || []) {
-      const key = row.dataset.utPanelKey || (row.textContent || '').trim()
-      if (key && !row.dataset.utPanelKey) row.dataset.utPanelKey = key
-      const txt = key.toLowerCase()
-      const isMore = txt.includes('更多') || txt.includes('more')
-
-      if (!isMore && key) {
-        row.dataset.utHidden = String(hiddenPanels.has(key))
-        if (!row.querySelector(':scope > .ut-pin-action')) {
-          const unpin = element('button', 'ut-pin-action')
-          unpin.type = 'button'
-          unpin.dataset.ultraOwned = ''
-          unpin.title = '取消固定'
-          unpin.setAttribute('aria-label', `取消固定 ${key}`)
-          unpin.append(makeSvg('close'))
-          unpin.addEventListener('click', e => {
-            e.preventDefault()
-            e.stopPropagation()
-            hiddenPanels.add(key)
-            saveHiddenPanels()
-            sync()
-          })
-          row.append(unpin)
-        }
-      } else if (isMore) {
-        let manage = row.querySelector(':scope > .ut-pin-action')
-        if (!manage) {
-          manage = element('button', 'ut-pin-action')
-          manage.type = 'button'
-          manage.dataset.ultraOwned = ''
-          manage.title = '管理固定项'
-          manage.setAttribute('aria-label', '管理固定项')
-          manage.append(makeSvg('sliders'))
-          manage.addEventListener('click', e => {
-            e.preventDefault()
-            e.stopPropagation()
-            openPinManager(manage, side)
-          })
-          row.append(manage)
-        }
-        manage.dataset.alwaysShow = String(hiddenPanels.size > 0)
-      }
-    }
+    // Sync persisted unpinned sidebar panel items into DSH 0.3.0
+    syncPanelPins(side)
 
     // Mount context ring + % trigger in active composer trailing bar (replaces P2 dock)
     const trailing = shell?.dataset.phase === 'active'
@@ -976,6 +953,7 @@ function mount(ctx, doc, css) {
     closeCtxPopover()
     closePinPopover()
     doc.removeEventListener('click', onDocClickCapture, true)
+    doc.removeEventListener('click', onPinClickCapture, true)
     observer.disconnect()
     cancelAnimationFrame(scheduled)
     for (const node of nodes.values()) node.remove()
